@@ -8,6 +8,7 @@ const CakeStationGame = {
     holdDurationMs: 1000,
     stepOrder: ['dough', 'filling', 'rotate', 'move', 'press'],
     lastResult: null,
+    cardLogoUrl: 'assets/images/credits/museum-logo.jpg',
     mode: 'standalone',
     analyticsMode: 'standalone',
     guideShown: false,
@@ -35,7 +36,8 @@ const CakeStationGame = {
         'assets/images/station-cake/cake-turtle.webp',
         'assets/images/station-cake/cake-luck.webp',
         'assets/images/station-cake/cake-fish.webp',
-        'assets/images/station-cake/cake-coins.webp'
+        'assets/images/station-cake/cake-coins.webp',
+        'assets/images/credits/museum-logo.jpg'
     ],
 
     tr(key, tokens) {
@@ -792,11 +794,13 @@ const CakeStationGame = {
     },
 
     async createBlessingCard(pattern) {
+        // Logo 是卡片署名的一部分；缺圖時交由分享／下載錯誤提示處理，讓玩家可重試。
+        const logo = await this.loadCardImage(this.cardLogoUrl);
         const fontFamily = window.I18n?.getLocale?.() === 'zh-Hans' ? 'Noto Serif SC' : 'Noto Serif TC';
         if (document.fonts?.load) {
             await Promise.race([
                 Promise.all([400, 700].map((weight) =>
-                    document.fonts.load(`${weight} 34px "${fontFamily}"`).catch(() => [])
+                    document.fonts.load(`${weight} 50px "${fontFamily}"`).catch(() => [])
                 )),
                 new Promise((resolve) => setTimeout(resolve, 1500))
             ]);
@@ -814,9 +818,11 @@ const CakeStationGame = {
         context.lineWidth = 8;
         context.strokeRect(42, 42, 996, 1266);
         context.fillStyle = '#e8ca78';
-        context.font = `700 34px "${fontFamily}", serif`;
+        context.font = `700 50px "${fontFamily}", serif`;
         context.textAlign = 'center';
-        context.fillText(this.tr('station.cake.card.heading'), 540, 125);
+        this.tr('station.cake.card.heading').split('\n').forEach((line, index) => {
+            context.fillText(line, 540, 116 + index * 62);
+        });
 
         try {
             const image = await this.loadCardImage(pattern.cakeImage);
@@ -831,13 +837,31 @@ const CakeStationGame = {
         context.fillText(pattern.name, 540, 985);
         context.fillStyle = '#f1c65c';
         context.font = `700 47px "${fontFamily}", serif`;
-        context.fillText(pattern.meaning, 540, 1065);
+        context.fillText(this.tr('station.cake.card.meaning', { meaning: pattern.meaning }), 540, 1065);
         context.fillStyle = '#f7edda';
         context.font = `400 35px "${fontFamily}", serif`;
         context.fillText(pattern.blessing, 540, 1135);
-        context.fillStyle = '#cdbca4';
-        context.font = `400 26px "${fontFamily}", serif`;
-        context.fillText(this.tr('station.cake.card.footer'), 540, 1245);
+        context.strokeStyle = 'rgba(217, 180, 93, 0.4)';
+        context.lineWidth = 1;
+        context.beginPath();
+        context.moveTo(240, 1184);
+        context.lineTo(840, 1184);
+        context.stroke();
+        context.font = `400 34px "${fontFamily}", serif`;
+        const footer = this.tr('station.cake.card.footer');
+        const logoSize = 76;
+        const footerWidth = logoSize + 20 + context.measureText(footer).width;
+        const footerLeft = (1080 - footerWidth) / 2;
+        context.save();
+        context.beginPath();
+        context.arc(footerLeft + logoSize / 2, 1240, logoSize / 2, 0, Math.PI * 2);
+        context.clip();
+        context.drawImage(logo, footerLeft, 1202, logoSize, logoSize);
+        context.restore();
+        context.fillStyle = '#eadbc4';
+        context.textAlign = 'left';
+        context.textBaseline = 'middle';
+        context.fillText(footer, footerLeft + logoSize + 20, 1240);
 
         return new Promise((resolve, reject) => canvas.toBlob((blob) => {
             if (blob) resolve(blob);
@@ -848,8 +872,12 @@ const CakeStationGame = {
     loadCardImage(src) {
         return new Promise((resolve, reject) => {
             const image = new Image();
-            image.onload = () => resolve(image);
-            image.onerror = reject;
+            const timeout = setTimeout(() => {
+                image.onload = image.onerror = null;
+                reject(new Error(`卡片圖片載入逾時: ${src}`));
+            }, 12000);
+            image.onload = () => { clearTimeout(timeout); resolve(image); };
+            image.onerror = () => { clearTimeout(timeout); reject(new Error(`卡片圖片載入失敗: ${src}`)); };
             image.src = src;
         });
     },
