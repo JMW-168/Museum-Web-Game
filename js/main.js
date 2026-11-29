@@ -510,6 +510,7 @@ function setupWelcomeIntro() {
 }
 
 function showScene(sceneId) {
+    window.HomeMusic?.setScene(sceneId);
     if (window.Logger) Logger.info('切換場景到:', sceneId);
     const isGameScene = sceneId === 'game-container';
     document.documentElement.classList.toggle('game-input-locked', isGameScene);
@@ -631,7 +632,7 @@ function setupServiceWorkerUpdate() {
         if (isApplyingServiceWorkerUpdate) window.location.reload();
     });
 
-    navigator.serviceWorker.register('sw.js?v=159', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=160', { updateViaCache: 'none' })
         .then((registration) => {
             const inspectWorker = (worker) => {
                 if (!worker) return;
@@ -698,6 +699,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     setupServiceWorkerUpdate();
     window.AudioManager?.init();
     window.SceneManager?.init();
+    window.HomeMusic?.init();
     window.LoadingManager?.init();
 
     // 暫時停用進場的「選擇遊戲模式」畫面（小朋友版／一般版），目前用不到。要恢復就取消下面這行註解，並刪掉這行隱藏。

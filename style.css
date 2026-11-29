@@ -1021,3 +1021,21 @@ button {
     }
     #game-wrapper { opacity: 0.3; pointer-events: none; }
 }
+
+/* 首頁音樂開關不佔用主要按鈕與署名的空間。 */
+.home-music-toggle {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    z-index: 2;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid #ffe7a6;
+    border-radius: 20px;
+    background: rgba(48, 23, 18, 0.9);
+    color: #fff4cf;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+.home-music-toggle:focus-visible { outline: 3px solid #fff4cf; outline-offset: 3px; }

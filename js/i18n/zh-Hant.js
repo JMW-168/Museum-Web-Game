@@ -16,6 +16,9 @@ window.I18n.register('zh-Hant', {
     'pwa.update.action': '更新並重新載入',
     'pwa.update.later': '稍後',
 
+    'music.on': '開啟音樂',
+    'music.off': '關閉音樂',
+
     // 首頁
     'title.alt': '森美蘭客家文化博物館・傳統日常再現',
     'title.image': 'assets/images/title/title-20260904.webp',
