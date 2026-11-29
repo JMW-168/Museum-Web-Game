@@ -20,6 +20,9 @@ window.I18n.register('zh-Hans', {
     'title.image': 'assets/images/title/title-20260904-simplified.webp',
     'menu.start': '出发',
     'menu.exit': '返回现在',
+    'credits.label': '单位信息',
+    'credits.guidance': '指导单位',
+    'credits.council': '中华民国客家委员会',
 
     // 共用
     'common.back': '返回首页',

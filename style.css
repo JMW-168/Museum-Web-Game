@@ -234,12 +234,65 @@ button {
 .menu-buttons {
     position: absolute;
     right: 8%;
-    bottom: 12%;
+    bottom: 24%;
     z-index: 5;
     width: clamp(180px, 23%, 268px);
     display: flex;
     flex-direction: column;
     gap: 16px;
+}
+
+.home-credits {
+    position: absolute;
+    right: 8%;
+    width: clamp(180px, 23%, 268px);
+    bottom: 2.5%;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+    gap: clamp(10px, 2vw, 24px);
+    padding: clamp(8px, 1.5vh, 14px) clamp(12px, 2vw, 24px);
+    color: #fff4df;
+    max-width: 92%;
+    border: 1px solid rgba(255, 231, 166, 0.35);
+    border-radius: 12px;
+    background: rgba(18, 12, 7, 0.84);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.home-credit {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(7px, 1vw, 12px);
+}
+
+.home-credit-logo {
+    flex: 0 0 auto;
+    width: clamp(30px, 6.5vh, 52px);
+    height: clamp(30px, 6.5vh, 52px);
+    object-fit: contain;
+}
+
+.home-credit-logo-council {
+    padding: 5px;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.home-credit-copy { display: flex; flex-direction: column; gap: 4px; }
+.home-credit-role { font-size: clamp(10px, 1.1vw, 13px); color: #d9bd83; }
+.home-credit-name { font-size: clamp(11px, 1.35vw, 17px); font-weight: 500; line-height: 1.4; }
+
+@media (max-height: 460px) {
+    #start-menu .title-container { left: 5%; top: 6%; width: 48%; transform: none; }
+    #start-menu .menu-buttons { bottom: 28%; gap: 8px; }
+    #start-menu .menu-buttons .time-machine-btn { min-height: 40px; padding: 7px 14px; font-size: 18px; }
+    #start-menu .lang-switch .lang-btn { padding: 5px 8px; font-size: 12px; }
+    .home-credit-copy { gap: 2px; }
+    .home-credits { padding: 8px 12px; gap: 10px; }
 }
 
 #start-menu .time-machine-btn {
