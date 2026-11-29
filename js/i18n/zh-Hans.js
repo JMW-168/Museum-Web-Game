@@ -1,5 +1,7 @@
 // 简体中文。由繁体字符串转换，一对多字、在地用语与剧情语气仍待进铭校对。
 window.I18n.register('zh-Hans', {
+    'music.on': '开启音乐',
+    'music.off': '关闭音乐',
     // 加载 / 安装
     'loading.text': '资源加载中...',
     'install.label': '安装',
