@@ -21,6 +21,9 @@ window.I18n.register('zh-Hant', {
     'title.image': 'assets/images/title/title-20260904.webp',
     'menu.start': '出發',
     'menu.exit': '返回現在',
+    'credits.label': '單位資訊',
+    'credits.guidance': '指導單位',
+    'credits.council': '中華民國客家委員會',
 
     // 共用
     'common.back': '返回首頁',
