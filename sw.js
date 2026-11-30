@@ -1,21 +1,21 @@
 const CACHE_PREFIX = 'museum-web-game';
-const RELEASE_VERSION = 'v160';
+const RELEASE_VERSION = 'v161';
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${RELEASE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${RELEASE_VERSION}`;
 
 const SHELL_ASSETS = [
   './', 'index.html', 'manifest.json',
-  'style.css?v=158', 'css/station-shared.css?v=151', 'css/station-fire.css?v=153',
+  'style.css?v=161', 'css/station-shared.css?v=151', 'css/station-fire.css?v=153',
   'css/station-tea.css?v=2', 'css/station-cradle.css?v=2', 'css/cake-station-game.css?v=152',
-  'js/i18n/i18n.js?v=45', 'js/i18n/zh-Hant.js?v=160', 'js/i18n/zh-Hans.js?v=160',
+  'js/i18n/i18n.js?v=45', 'js/i18n/zh-Hant.js?v=161', 'js/i18n/zh-Hans.js?v=161',
   'js/core/Logger.js?v=114', 'js/core/ErrorReporter.js?v=114',
-  'js/core/LoadingManager.js?v=116', 'js/core/AudioManager.js?v=114', 'js/core/HomeMusic.js?v=160', 'js/core/SceneManager.js?v=114',
+  'js/core/LoadingManager.js?v=116', 'js/core/AudioManager.js?v=114', 'js/core/HomeMusic.js?v=160', 'js/core/StartupUpdate.js?v=161', 'js/core/SceneManager.js?v=114',
   'js/data/stationCombinedStory.js?v=55', 'js/data/station34CombinedStory.js?v=56',
   'js/data/cakePatterns.js?v=48', 'js/data/combinedStoryPacing.js?v=44',
   'js/minigames/StationIntroGuide.js?v=151', 'js/minigames/EndingScreen.js?v=155',
   'js/minigames/CradleStationGame.js?v=58', 'js/minigames/CakeStationGame.js?v=159',
   'js/minigames/Station34CombinedGame.js?v=154', 'js/minigames/FireStationGame.js?v=153',
-  'js/minigames/TeaStationGame.js?v=151', 'js/minigames/StationGame.js?v=147', 'js/main.js?v=160',
+  'js/minigames/TeaStationGame.js?v=151', 'js/minigames/StationGame.js?v=147', 'js/main.js?v=161',
   'assets/icons/icon-16.png', 'assets/icons/icon-32.png', 'assets/icons/icon-64.png',
   'assets/icons/icon-128.png', 'assets/icons/icon-256.png', 'assets/images/title/cover-20260909.webp',
   'assets/images/title/title-20260904.webp', 'assets/images/title/title-20260904-simplified.webp',
@@ -89,6 +89,16 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'APPLY_STARTUP_UPDATE') {
+    event.waitUntil((async () => {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const appWindows = windows.filter((client) => client.url.startsWith(self.registration.scope));
+      const allowed = appWindows.length === 1 && appWindows[0].id === event.source?.id;
+      event.ports[0]?.postMessage({ allowed });
+      if (allowed) await self.skipWaiting();
+    })());
+  }
+  // 保留 v160 以前的手動提示，供第一次遷移使用。
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 

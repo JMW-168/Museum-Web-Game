@@ -1,9 +1,6 @@
 // 現行入口只保留模式選擇、PWA 安裝、場景切換與六個站點入口。
 let gameMode = null;
 let deferredInstallPrompt = null;
-let waitingServiceWorker = null;
-let isApplyingServiceWorkerUpdate = false;
-let hasDismissedServiceWorkerUpdate = false;
 
 // 僅在業主交付站送出 GA4，開發與測試 Pages 不會污染正式使用數據。
 const GA4_MEASUREMENT_ID = 'G-PKVJPFCPDZ';
@@ -526,7 +523,6 @@ function showScene(sceneId) {
     }
     if (sceneId === 'level-select') prefetchStationBackgrounds();
     if (sceneId === 'intro-welcome') updateWelcomeLayout();
-    updateServiceWorkerUpdateBanner();
 }
 
 function setupGameViewportGestureGuard() {
@@ -591,63 +587,28 @@ function updateInstallButton() {
     if (iosGuide) iosGuide.hidden = !shouldShowIosGuide;
 }
 
-function isUpdateSafeScene() {
-    return ['start-menu', 'level-select'].some((sceneId) => {
-        const scene = document.getElementById(sceneId);
-        return scene && getComputedStyle(scene).display !== 'none';
-    });
-}
-
-function updateServiceWorkerUpdateBanner() {
-    const banner = document.getElementById('pwa-update-banner');
-    if (!banner) return;
-    banner.hidden = !waitingServiceWorker || hasDismissedServiceWorkerUpdate || !isUpdateSafeScene();
-}
-
-function setWaitingServiceWorker(worker) {
-    waitingServiceWorker = worker;
-    hasDismissedServiceWorkerUpdate = false;
-    updateServiceWorkerUpdateBanner();
-}
-
-function setupServiceWorkerUpdate() {
-    const updateButton = document.getElementById('pwa-update-now');
-    const laterButton = document.getElementById('pwa-update-later');
-
-    updateButton?.addEventListener('click', () => {
-        if (!waitingServiceWorker || isApplyingServiceWorkerUpdate) return;
-        isApplyingServiceWorkerUpdate = true;
-        updateButton.disabled = true;
-        waitingServiceWorker.postMessage({ type: 'SKIP_WAITING' });
-    });
-
-    laterButton?.addEventListener('click', () => {
-        hasDismissedServiceWorkerUpdate = true;
-        updateServiceWorkerUpdateBanner();
-    });
-
-    if (!('serviceWorker' in navigator)) return;
-
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (isApplyingServiceWorkerUpdate) window.location.reload();
-    });
-
-    navigator.serviceWorker.register('sw.js?v=160', { updateViaCache: 'none' })
-        .then((registration) => {
-            const inspectWorker = (worker) => {
-                if (!worker) return;
-                worker.addEventListener('statechange', () => {
-                    if (worker.state === 'installed' && navigator.serviceWorker.controller) {
-                        setWaitingServiceWorker(worker);
-                    }
-                });
-            };
-
-            if (registration.waiting) setWaitingServiceWorker(registration.waiting);
-            inspectWorker(registration.installing);
-            registration.addEventListener('updatefound', () => inspectWorker(registration.installing));
-        })
-        .catch((error) => console.warn('Service Worker 註冊失敗：', error));
+async function setupServiceWorkerUpdate() {
+    const screen = document.getElementById('pwa-startup-update');
+    const message = document.getElementById('pwa-startup-message');
+    const wrapper = document.getElementById('game-wrapper');
+    if (!window.StartupUpdate) return;
+    let result;
+    try {
+        result = await window.StartupUpdate.run({
+            register: () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }),
+            onStatus: (status) => {
+                if (screen) screen.hidden = false;
+                if (message) message.textContent = window.t(`pwa.startup.${status}`);
+                if (wrapper) wrapper.inert = true;
+            }
+        });
+    } finally {
+        if (result !== 'reloading') {
+            if (screen) screen.hidden = true;
+            if (wrapper) wrapper.inert = false;
+        }
+    }
+    return result;
 }
 
 function bindStationButtons() {
@@ -691,12 +652,12 @@ function showExitConfirm(callback) {
 
 document.addEventListener('DOMContentLoaded', async () => {
     updateAppViewportHeight();
-    initGa4();
     setupGameViewportGestureGuard();
     window.I18n?.init();
     setupLanguageSwitch();
     setupInstallButton();
-    setupServiceWorkerUpdate();
+    if (await setupServiceWorkerUpdate() === 'reloading') return;
+    initGa4();
     window.AudioManager?.init();
     window.SceneManager?.init();
     window.HomeMusic?.init();
