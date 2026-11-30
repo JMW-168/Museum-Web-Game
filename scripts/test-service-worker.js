@@ -25,7 +25,8 @@ for (const resource of requiredHtmlResources) {
 }
 
 assert(sw.includes("new Request(toAppUrl(asset), { cache: 'reload' })"), 'Shell install must bypass stale HTTP cache');
-assert(sw.includes("event.data && event.data.type === 'SKIP_WAITING'"), 'Update activation must require a player action');
+assert(sw.includes("event.data && event.data.type === 'SKIP_WAITING'"), 'Legacy manual update must remain available for migration');
+assert(sw.includes("event.data.type === 'APPLY_STARTUP_UPDATE'"), 'Startup must have a separate guarded activation request');
 const installHandler = sw.match(/self\.addEventListener\('install',[\s\S]*?\n\}\);/);
 assert(installHandler && !installHandler[0].includes('skipWaiting()'), 'Install must not force an in-progress game to reload');
 assert(sw.includes('RUNTIME_CACHE'), 'Played level assets need a separate runtime cache');
@@ -36,14 +37,11 @@ assert(sw.includes('startsWith(`${CACHE_PREFIX}-`)'), 'Activation must only dele
 const releaseVersion = sw.match(/const RELEASE_VERSION = 'v(\d+)'/);
 const registrationVersion = mainVersion(html, /<script src="js\/main\.js\?v=(\d+)"><\/script>/, 'HTML main script');
 const cachedMainVersion = mainVersion(sw, /'js\/main\.js\?v=(\d+)'/, 'cached main script');
-const registeredSwVersion = mainVersion(
-    fs.readFileSync(path.join(root, 'js', 'main.js'), 'utf8'),
-    /register\('sw\.js\?v=(\d+)'/,
-    'registered service worker'
-);
+const main = fs.readFileSync(path.join(root, 'js', 'main.js'), 'utf8');
 assert(releaseVersion, 'Service worker release version must be declared');
 assert.strictEqual(registrationVersion, cachedMainVersion, 'HTML and service worker must use the same main.js query version');
-assert.strictEqual(registeredSwVersion, releaseVersion[1], 'Registered service worker query must match RELEASE_VERSION');
+assert(main.includes("register('sw.js', { updateViaCache: 'none' })"),
+    'Use a stable SW URL and bypass HTTP cache; changing script URLs causes redundant installs and reloads');
 
 console.log(`Service worker checks passed (${shellAssets.length} app-shell assets).`);
 

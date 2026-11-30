@@ -13,6 +13,8 @@ window.I18n.register('zh-Hant', {
     'install.ios.step3': '點選「加入」後，即可從主畫面開啟遊戲。',
     'install.ios.note': '加入後會以橫向全螢幕體驗遊戲。',
     'pwa.update.message': '新版本已準備完成。',
+    'pwa.startup.checking': '正在確認最新版本…',
+    'pwa.startup.updating': '正在更新遊戲，請稍候…',
     'pwa.update.action': '更新並重新載入',
     'pwa.update.later': '稍後',
 

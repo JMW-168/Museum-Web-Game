@@ -14,6 +14,8 @@ window.I18n.register('zh-Hans', {
     'install.ios.step3': '点选“加入”后，即可从主屏幕开启游戏。',
     'install.ios.note': '加入后会以横向全屏体验游戏。',
     'pwa.update.message': '新版本已准备完成。',
+    'pwa.startup.checking': '正在确认最新版本…',
+    'pwa.startup.updating': '正在更新游戏，请稍候…',
     'pwa.update.action': '更新并重新载入',
     'pwa.update.later': '稍后',
 
