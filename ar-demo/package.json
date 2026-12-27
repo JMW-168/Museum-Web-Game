@@ -1,0 +1,9 @@
+{
+  "name": "meinong-ar-demo",
+  "private": true,
+  "scripts": {
+    "build": "esbuild source/app.js --bundle --minify --format=esm --target=safari15 --alias:crypto=./source/empty.js --alias:buffer=./source/empty.js --alias:util=./source/empty.js --alias:fs=./source/empty.js --alias:node-fetch=./source/empty.js --outfile=app.js"
+  },
+  "dependencies": { "mind-ar": "1.2.5", "three": "0.160.0" },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}

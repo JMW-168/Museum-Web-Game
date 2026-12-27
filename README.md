@@ -135,6 +135,7 @@ python -m http.server 8765
 │  ├─ i18n/                   # 多語系機制與繁／簡字典
 │  ├─ data/                   # 兩個合併劇情、粄印花紋資料與劇情逐字節奏設定
 │  └─ minigames/              # 四站玩法、兩個合併流程、通關致謝畫面與進入操作提示元件
+├─ ar-demo/                   # 美濃新丁粄 AR 示範（獨立頁面，不受 sw.js 快取）
 ├─ assets/                    # 圖片、音效、字型與圖示
 ├─ manifest.json              # PWA Manifest
 └─ sw.js                      # Service Worker 與快取版本

@@ -32,6 +32,7 @@ assert(installHandler && !installHandler[0].includes('skipWaiting()'), 'Install 
 assert(sw.includes('RUNTIME_CACHE'), 'Played level assets need a separate runtime cache');
 assert(sw.includes("['image', 'font', 'audio', 'video']"), 'Runtime cache must cover level media');
 assert(sw.includes("request.mode === 'navigate'"), 'Offline navigation must have an app-shell response');
+assert(sw.includes('url.pathname.startsWith(`${AR_DEMO_PATH}/`)) return;'), 'AR demo must bypass the game service worker');
 assert(sw.includes('startsWith(`${CACHE_PREFIX}-`)'), 'Activation must only delete this app\'s old caches');
 
 const releaseVersion = sw.match(/const RELEASE_VERSION = 'v(\d+)'/);
