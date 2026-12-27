@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f4f86">
+<title>新丁粄 AR 示範</title>
+<link rel="icon" href="assets/icon-turtle.webp">
+<style>
+@font-face{font-family:HakkaSerif;src:url(assets/serif-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:HakkaSerif;src:url(assets/serif-900.woff2) format("woff2");font-weight:900;font-display:swap}
+:root{--blue:#1f4f86;--ink:#14233f;--cream:#f6ead0;--red:#b3263d;--gold:#e9b43c}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--blue);color:var(--ink);font-family:HakkaSerif,"Songti TC",serif;font-weight:500;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+#stage{position:fixed;inset:0;overflow:hidden;z-index:0;isolation:isolate}
+.layer{position:fixed;inset:0;z-index:2;display:none;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+[data-mode=home] #l-home,[data-mode=loading] #l-loading,[data-mode=scan] #l-scan,[data-mode=found] #l-found,[data-mode=result] #l-result{display:flex}
+button{font:inherit;font-size:18px;min-height:52px;padding:10px 24px;border-radius:8px;border:2px solid var(--ink);background:var(--cream);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--red);border-color:var(--red);color:#fff;font-weight:900}
+button:disabled{opacity:.5}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#l-home{background:var(--cream);padding:0;flex-direction:column;overflow:auto}
+#l-home .cloth{flex:1 1 42%;min-height:180px;background:url(assets/target.webp) center/cover}
+#l-home .body{flex:none;padding:28px max(24px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));display:grid;gap:14px;max-width:560px;width:100%;margin:0 auto}
+h1{font-weight:900;font-size:clamp(30px,8.6vw,42px);line-height:1.25;text-wrap:balance}
+p{font-size:18px;line-height:1.65}
+#error{color:var(--red)}#error:empty{display:none}
+#l-loading{align-items:center;justify-content:center;color:var(--cream);background:var(--blue);font-size:20px}
+#l-scan{flex-direction:column;align-items:center;justify-content:space-between;pointer-events:none}
+#l-scan>*{pointer-events:auto}
+.say{background:var(--cream);border-radius:8px;padding:14px 18px;font-size:19px;line-height:1.55;max-width:520px}
+#l-scan .say{margin-top:124px;text-align:center}
+.frame{width:min(82vw,96vh * .7);aspect-ratio:3/2;border:3px dashed var(--cream);border-radius:8px;pointer-events:none!important}
+#l-found{flex-direction:column;align-items:center;justify-content:flex-end;gap:18px;pointer-events:none}
+#l-found>*{pointer-events:auto}
+#l-found .say{width:100%;min-height:4.4em;display:flex;align-items:center;gap:12px}
+#shoot{width:76px;height:76px;min-height:0;padding:0;border-radius:50%;background:#fff;border:6px solid var(--red);box-shadow:0 0 0 4px #fff}
+#l-result{background:var(--ink);flex-direction:column;align-items:center;justify-content:center;gap:16px}
+#card{flex:0 1 auto;min-height:0;max-width:100%;max-height:calc(100% - 170px);aspect-ratio:4/5;background:var(--cream)}
+#share-msg{color:var(--cream);font-size:16px;min-height:1.6em}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.row button{padding:10px 18px}
+.top{position:fixed;z-index:3;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:none;justify-content:space-between;align-items:flex-start;pointer-events:none}
+[data-mode=scan] .top,[data-mode=found] .top,[data-mode=loading] .top{display:flex}
+.top button{pointer-events:auto;font-size:16px;min-height:44px;padding:6px 14px}
+#stats{position:fixed;z-index:3;top:calc(max(12px,env(safe-area-inset-top)) + 52px);left:12px;right:12px;white-space:normal;font:14px/1.6 system-ui,sans-serif;background:var(--ink);color:#fff;padding:8px 12px;border-radius:8px}
+[data-mode=home] #stats,[data-mode=result] #stats{display:none}
+@media(orientation:landscape) and (max-height:560px){
+#l-home{flex-direction:row}#l-home .cloth{flex:1 1 44%;min-height:0}#l-home .body{flex:1 1 56%;margin:auto;padding-block:16px;gap:10px}
+h1{font-size:28px}#l-scan .say{margin-top:0;max-width:44vw}#l-scan .frame{width:min(60vw,68vh)}
+#l-found{flex-direction:row;align-items:flex-end;justify-content:space-between}#l-found .say{width:auto;max-width:52vw;min-height:0}
+#l-result{flex-direction:row}#card{max-height:100%}.actions{max-width:40vw}}
+</style>
+</head>
+<body data-mode="home">
+<div id="stage"></div>
+<section class="layer" id="l-home">
+  <div class="cloth" role="img" aria-label="客家花布圖卡，中間寫著新丁粄"></div>
+  <div class="body">
+    <h1>把新丁粄端出來</h1>
+    <p>準備好花布圖卡，用鏡頭對準它。</p>
+    <p id="error" role="alert"></p>
+    <button class="main" id="open">開啟相機</button>
+    <button id="preview">不開相機，直接看成品</button>
+  </div>
+</section>
+<section class="layer" id="l-loading" role="status">準備中，請稍候</section>
+<section class="layer" id="l-scan">
+  <p class="say" id="tip" role="status"></p><div class="frame"></div>
+  <button id="skip">不掃了，直接看成品</button>
+</section>
+<section class="layer" id="l-found">
+  <p class="say" id="speech" aria-live="polite"></p>
+  <button id="shoot" aria-label="拍照"></button>
+</section>
+<section class="layer" id="l-result">
+  <img id="card" alt="你的新丁粄祝福卡">
+  <div class="actions"><p id="share-msg" role="status"></p><div class="row"><button class="main" id="share">分享</button><button id="save">下載</button><button id="again">再拍一張</button></div></div>
+</section>
+<div class="top"><button id="home">返回</button><button id="data" aria-expanded="false" aria-controls="stats">測試數據</button></div>
+<pre id="stats" hidden></pre>
+<script type="module" src="app.js"></script>
+</body></html>

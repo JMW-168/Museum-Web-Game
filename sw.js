@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'museum-web-game';
-const RELEASE_VERSION = 'v161';
+const RELEASE_VERSION = 'v162';
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${RELEASE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${RELEASE_VERSION}`;
 
@@ -32,6 +32,8 @@ const OPTIONAL_SHELL_ASSETS = ['assets/sounds/home-chinese-lantern-08-55.mp3'];
 const toAppUrl = (asset) => new URL(asset, self.registration.scope).href;
 const SHELL_URLS = new Set([...SHELL_ASSETS, ...OPTIONAL_SHELL_ASSETS].map(toAppUrl));
 const SHELL_INDEX_URL = toAppUrl('index.html');
+// AR 示範是獨立頁面，不可被導覽快取換成遊戲首頁。
+const AR_DEMO_PATH = new URL('ar-demo', self.registration.scope).pathname;
 
 function isCacheable(response) {
   return response && response.ok && response.status === 200 && response.type !== 'opaque';
@@ -117,6 +119,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname === AR_DEMO_PATH || url.pathname.startsWith(`${AR_DEMO_PATH}/`)) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(navigationResponse(request));
